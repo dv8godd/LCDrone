@@ -5,6 +5,8 @@ const sn=p=>{p=(p-Math.floor(p))*TAB;const i=p|0;return ST[i]+(ST[i+1]-ST[i])*(p
 const th=x=>{if(x>3)return 1;if(x<-3)return -1;const q=x*x;return x*(27+q)/(27+9*q)};
 const saw=(p,d)=>{let v=2*p-1;if(p<d){const t=p/d;v-=t+t-t*t-1}else if(p>1-d){const t=(p-1)/d;v-=t*t+t+t+1}return v};
 const pow2=n=>{let s=1;while(s<n)s*=2;return s};
+/* repeat pitch in whole semitones, with a wide dead zone so the middle is exactly no change */
+const PST=x=>Math.abs(x-.5)<.04?0:Math.round((x-.5)*24);
 const on1=(x,on,u,d)=>on?Math.min(1,x+u):Math.max(0,x-d),ET=[.25,.5,.75,1,1.5,2,3,4];
 const cl=(x,a,b)=>x<a?a:x>b?b:x, SRCI=[0,1,2,3,6], OCT=[.25,.5,1.5,2,4], JUMP=[.5,2,1.5,.75,4/3,.25,4,.667];
 const R_=n=>Array.from({length:n},(_,i)=>i);
@@ -73,7 +75,7 @@ class Drone extends AudioWorkletProcessor{
   const M=[this.mL,this.mR,this.sL,this.sR],write=!hold&&!mode;
   if(CN>4)for(let i=0;i<8;i++)bs[i]=this.v[i].bus||0;
   if(!busy){for(let k=0;k<n;k++){const w=this.gw&gm;for(let c=0;c<4;c++){const x=I[c][k];B[c][w]=x;M[c][k]+=x}O[0][w]=I[0][k];O[1][w]=I[1][k];for(let c=4;c<CN;c++){const y=vs[c-4][k],z=y*bs[(c-4)>>1];B[c][w]=z;O[c-2][w]=z;vo[c-4][k]=y}this.gw++}return}
-  const tT=cl(1-tape*1.03,0,1),tsd=1/(G('xtape')*sr),tsu=1/(G('xspin')*sr),rdec=1-G('xdec')*.6,rpit=Math.pow(2,(G('xpitch')-.5)*24/12),bits=Math.pow(2,13*(1-crush)+.8),dsf=1+crush*crush*38,ca=Math.min(1,crush*25),H=this.held,hk=Math.min(1,smear*1.3),x=this.gX||(this.gX=new Float64Array(20)),g=this.gG||(this.gG=new Float64Array(20));
+  const tT=cl(1-tape*1.03,0,1),tsd=1/(G('xtape')*sr),tsu=1/(G('xspin')*sr),rdec=1-G('xdec')*.6,rpit=Math.pow(2,PST(G('xpitch'))/12),bits=Math.pow(2,13*(1-crush)+.8),dsf=1+crush*crush*38,ca=Math.min(1,crush*25),H=this.held,hk=Math.min(1,smear*1.3),x=this.gX||(this.gX=new Float64Array(20)),g=this.gG||(this.gG=new Float64Array(20));
   for(let k=0;k<n;k++){
    const w=this.gw&gm;for(let c=0;c<4;c++)IN[c]=I[c][k];for(let c=4;c<CN;c++)IN[c]=vs[c-4][k]*bs[(c-4)>>1];
    if(write){for(let c=0;c<CN;c++){let f=0;if(fb>.002){f=O[c<4?c&1:c-2][(this.gw-slen)&gm];this.fdc[c]+=(f-this.fdc[c])*.002;f=(f-this.fdc[c])*fb*(c===2||c===3?.5:1)}B[c][w]=fb>.002?th(IN[c]+f):IN[c]}}
