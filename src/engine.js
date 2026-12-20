@@ -19,7 +19,7 @@ class Drone extends AudioWorkletProcessor{
   this.sb=new Float32Array(16384);this.sg=0;this.sz=0;this.fr=0;
   this.ms=new Float64Array(8);this.hp=new Float64Array(4);this.G={};this.cnt=0;this.rec=null;this.rp=0;
   this.port.onmessage=e=>{const m=e.data;if(m.p){if(!this.tg){this.c=Float64Array.from(m.p);this.tg=m.p}this.tg=m.p;this.lfT=m.lf;this.on=m.on}
-   if(m.gate!=null)this.gateOn=m.gate;if(m.st)this.steps=m.st;if(m.man!=null)this.man=m.man;if(m.clk!==undefined){this.ext=m.clk;if(m.clk){const d=m.clk.beat-this.beat;this.beat+=Math.abs(d)>.5?d:d*.3}}
+   if(m.gate!=null)this.gateOn=m.gate;if(m.st)this.steps=m.st;if(m.man!=null)this.man=m.man;if(m.mr!=null){if(m.mr!==this.mr)this.mrc=1;this.mr=m.mr}if(m.clk!==undefined){this.ext=m.clk;if(m.clk){const d=m.clk.beat-this.beat;this.beat+=Math.abs(d)>.5?d:d*.3}}
    if(m.bend!=null)this.bendT=m.bend;
    if(m.stems!=null&&!this.rec)this.setStems(m.stems);if(m.rec===1)this.newRec();if(m.rec===0&&this.rec){const n=this.rp*2;this.port.postMessage({chunk:this.rec.slice(0,n),stems:this.sr_&&this.sr_.map((b,i)=>this.su[i]?b.slice(0,n):null),end:1});this.rec=this.sr_=null}}}
  newRec(){this.rec=new Float32Array(16384);this.sr_=this.stem?R_(9).map(()=>new Float32Array(16384)):null;this.su=new Uint8Array(9);this.rp=0}
@@ -58,12 +58,12 @@ class Drone extends AudioWorkletProcessor{
   const si=Math.floor(this.gs),edge=si>this.gsi||this.gsi-si>1;if(edge){this.gsi=si;this.gsr=Math.pow(2,(Math.random()*2-1)*lo*1.6)}
   if(hold&&!this.hold){this.hw=this.gw;this.hl=cl(4*spb,2000,GN*.7)|0;this.hp2=0}this.hold=hold;
   const base=()=>(hold?this.hw-this.hl+this.hp2:this.gw-1)-this.lag;
-  if(m1&&!this.mst){this.ev={type:0,start:base()-slen,len:slen,s:1,t:0}}
+  if(m1&&(!this.mst||this.mrc)){const l=this.mr?cl(this.mr*spb,96,GN*.4)|0:slen;this.ev={type:0,start:base()-l,len:l,s:1,t:0}}
   else if(!m1&&this.mst)this.ev=null;
   else if(!m1&&(edge||this.force)){const w=[G('gstut'),G('grev'),G('gpit'),G('gdrop')],tot=w[0]+w[1]+w[2]+w[3];
    if(tot>.01&&(this.force||Math.random()<chance)){let q=Math.random()*tot,j=0;while(j<3&&(q-=w[j])>0)j++;this.ev=this.event(j,base(),slen,rnd);this.evl=this.force&&!edge?1:0}
    else if(edge){if(this.evl)this.evl=0;else this.ev=null}}
-  this.mst=m1;this.force=0;
+  this.mst=m1;this.force=0;this.mrc=0;
   if(m2&&this.fzw<.001)this.fzp=base();
   const busy=this.ev||this.gx>.0005||crush>.001||smear>.001||tape>.004||this.tsp<.998||this.lag>0||hold||fb>.002||m2||this.fzw>.0005;
   this.act2+=((busy?1:0)-this.act2)*(busy?1:1-Math.exp(-bt/.02));
