@@ -4,7 +4,7 @@
 
 Build slow, beating tones, thick analog walls, broken loops and long pieces that evolve by themselves. It runs in your browser, so there's nothing to install before you try it.
 
-### [▶ Open LCDrone](https://dv8godd.github.io/LCDrone/)
+### [▶ Open LCDrone](https://dv8godd.com/lcdrone/)
 
 Use Chrome or Edge on a Mac or PC. Press **Start**, allow MIDI, and the first scene fades in.
 
