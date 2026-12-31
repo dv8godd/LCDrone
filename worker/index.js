@@ -1,4 +1,4 @@
-// Serves LCDrone at dv8godd.com/lcdrone/. The files are the same ones GitHub Pages serves.
+// Serves LCDrone at dv8godd.com/lcdrone/. GitHub Pages serves the same files, and there the page sends people here.
 const BASE = '/lcdrone';
 
 export default {
